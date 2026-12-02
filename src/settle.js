@@ -2,7 +2,8 @@ import { splitCents } from './money.js';
 
 /**
  * Expense: the payer fronted the full amount. Checked participants share it equally.
- * Prepaid: one member handed cash to another. It is not spend.
+ * Prepaid: one member handed cash to another, or kept it themselves. It is not spend.
+ * Handing prepaid to yourself credits prepaidOut and prepaidIn equally, so net is unchanged.
  * Net = paid expenses + prepaid given − own share − prepaid received.
  * Positive net is 应收. Negative net is 应付.
  */

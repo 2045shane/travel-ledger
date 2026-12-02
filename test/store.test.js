@@ -84,10 +84,54 @@ test('prepaid is optional and a bad import does not wipe existing trips', () => 
 
   ledger.importJson(backup);
   assert.equal(ledger.getTrip(trip.id).entries[0].kind, 'prepaid');
-  assert.throws(() => ledger.addPrepaid(trip.id, {
-    amountCents: 100,
-    note: '',
+});
+
+test('prepaid may be handed to the same person, and import still accepts it', () => {
+  const ledger = createStore(memoryStorage());
+  const trip = ledger.createTrip('杭州周末');
+  ledger.addMember(trip.id, '我');
+  ledger.addMember(trip.id, '王');
+  const [me, wang] = ledger.getTrip(trip.id).members;
+  ledger.addPrepaid(trip.id, {
+    amountCents: 50000,
+    note: '团费留在自己这边',
     prepaidMemberId: me.id,
     receiverMemberId: me.id,
-  }), /两个人/);
+  });
+  const self = ledger.getTrip(trip.id).entries[0];
+  assert.equal(self.kind, 'prepaid');
+  assert.equal(self.prepaidMemberId, me.id);
+  assert.equal(self.receiverMemberId, me.id);
+
+  ledger.addPrepaid(trip.id, {
+    amountCents: 10000,
+    note: '出发前',
+    prepaidMemberId: wang.id,
+    receiverMemberId: me.id,
+  });
+  assert.equal(ledger.getTrip(trip.id).entries.length, 2);
+  assert.equal(ledger.getTrip(trip.id).entries[1].prepaidMemberId, wang.id);
+  assert.equal(ledger.getTrip(trip.id).entries[1].receiverMemberId, me.id);
+
+  const backup = ledger.exportJson();
+  const other = createStore(memoryStorage());
+  other.importJson(backup);
+  const imported = other.getTrip(trip.id).entries;
+  assert.equal(imported.length, 2);
+  assert.equal(imported[0].prepaidMemberId, me.id);
+  assert.equal(imported[0].receiverMemberId, me.id);
+  assert.equal(imported[1].prepaidMemberId, wang.id);
+  assert.equal(imported[1].receiverMemberId, me.id);
+
+  const soloLedger = createStore(memoryStorage());
+  const solo = soloLedger.createTrip('一个人先垫团费');
+  soloLedger.addMember(solo.id, '我');
+  const only = soloLedger.getTrip(solo.id).members[0];
+  soloLedger.addPrepaid(solo.id, {
+    amountCents: 20000,
+    note: '先垫',
+    prepaidMemberId: only.id,
+    receiverMemberId: only.id,
+  });
+  assert.equal(soloLedger.getTrip(solo.id).entries[0].receiverMemberId, only.id);
 });

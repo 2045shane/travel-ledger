@@ -181,9 +181,6 @@ export function createStore(storage) {
     addPrepaid(tripId, input) {
       assertCents(input.amountCents);
       const note = cleanNote(input.note);
-      if (input.prepaidMemberId === input.receiverMemberId) {
-        throw new Error('预缴人和收款人要是两个人');
-      }
       return updateTrip(tripId, (trip) => {
         requireMembers(trip, [input.prepaidMemberId, input.receiverMemberId], '请选择预缴人和收款人');
         const timestamp = nowIso();
@@ -264,9 +261,6 @@ function validateTrip(trip) {
     if (entry.kind === 'prepaid') {
       if (!ids.has(entry.prepaidMemberId) || !ids.has(entry.receiverMemberId)) {
         throw new Error('备份里的预缴成员不完整');
-      }
-      if (entry.prepaidMemberId === entry.receiverMemberId) {
-        throw new Error('备份里的预缴人和收款人相同');
       }
       continue;
     }

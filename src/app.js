@@ -285,13 +285,13 @@ function renderExpenseForm(trip) {
 }
 
 function renderPrepaidForm(trip) {
-  if (trip.members.length < 2) {
-    return '<p class="muted">预缴要有两个人：一个交钱，一个收钱。不记预缴也可以，结算只按费用算。</p>';
+  if (trip.members.length === 0) {
+    return '<p class="muted">先添加成员，才能记预缴。不记预缴也可以，结算只按费用算。</p>';
   }
   const receiverIndex = trip.members.length > 1 ? 1 : 0;
   return `
     <form data-form="prepaid">
-      <p class="muted">某人提前把钱交给另一位。不计入总支出。不记也可以，结算只按费用算。</p>
+      <p class="muted">某人提前把钱交给一位成员，也可以交给自己（钱留在本人处）。不计入总支出。不记也可以，结算只按费用算。</p>
       <label class="field">
         <span>金额</span>
         <span class="money-field">
